@@ -1,20 +1,33 @@
 import type { CountertopConfig } from './ConfigurationPanel';
 
+import {
+  calculateGeometry,
+  validateDimensions,
+} from '../utils/geometry';
+
 type Props = {
   config: CountertopConfig;
 };
 
 export function QuoteSummary({ config }: Props) {
+  const geometry = calculateGeometry(config);
+  const error = validateDimensions(config);
+
   return (
     <aside className="editor-panel quote-panel">
       <h2>Quote summary</h2>
 
       <p className="panel-description">
-        Estimated project cost
+        Live countertop measurements
       </p>
 
-      <div className="quote-details">
+      {error && (
+        <p className="errors">
+          {error}
+        </p>
+      )}
 
+      <div className="quote-details">
         <div className="quote-row">
           <span>Shape</span>
           <strong>{config.shape}</strong>
@@ -26,7 +39,11 @@ export function QuoteSummary({ config }: Props) {
         </div>
 
         <div className="quote-row">
-          <span>Width</span>
+          <span>
+            {config.shape === 'Rectangle'
+              ? 'Depth'
+              : 'Overall width'}
+          </span>
           <strong>{config.width} in</strong>
         </div>
 
@@ -56,12 +73,43 @@ export function QuoteSummary({ config }: Props) {
           <span>Sink type</span>
           <strong>{config.sink}</strong>
         </div>
+      </div>
+
+      <div className="measurement-summary">
+        <h3>Measurements</h3>
 
         <div className="quote-row">
           <span>Surface area</span>
-          <strong>—</strong>
+
+          <strong>
+            {geometry
+              ? `${geometry.areaSqFt.toFixed(2)} sq ft`
+              : '—'}
+          </strong>
         </div>
 
+        <div className="quote-row">
+          <span>Total perimeter</span>
+
+          <strong>
+            {geometry
+              ? `${geometry.perimeterFt.toFixed(2)} ft`
+              : '—'}
+          </strong>
+        </div>
+
+        <div className="quote-row">
+          <span>Boundary edges</span>
+
+          <strong>
+            {geometry
+              ? geometry.points.length
+              : '—'}
+          </strong>
+        </div>
+      </div>
+
+      <div className="quote-details">
         <div className="quote-row">
           <span>Material cost</span>
           <strong>—</strong>
@@ -81,14 +129,14 @@ export function QuoteSummary({ config }: Props) {
           <span>Sink cutout cost</span>
           <strong>—</strong>
         </div>
-
       </div>
 
       <div className="quote-total">
         <span>Estimated total</span>
         <h3>—</h3>
+
         <small>
-          Pricing will be calculated here.
+          Pricing engine will be added next.
         </small>
       </div>
 
@@ -100,8 +148,8 @@ export function QuoteSummary({ config }: Props) {
       </button>
 
       <p className="quote-note">
-        Final pricing is subject to material availability,
-        fabrication and installation requirements.
+        Measurements are preliminary and must be
+        verified before fabrication.
       </p>
     </aside>
   );

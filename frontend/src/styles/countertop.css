@@ -290,3 +290,125 @@ main:has(.countertop-editor) {
     grid-column: auto;
   }
 }
+
+
+
+
+
+
+
+/* Phase 2: Geometry and measurements */
+
+.dimension-lines line {
+  stroke: #64748b;
+  stroke-width: 1;
+}
+
+.dimension-lines text {
+  fill: #475569;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.drawing-grid svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.drawing-error {
+  min-height: 440px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  background: #fff7f7;
+  border: 1px dashed #fca5a5;
+  border-radius: 8px;
+  color: #b91c1c;
+}
+
+.drawing-error h3 {
+  margin: 0 0 10px;
+  font-size: 18px;
+}
+
+.drawing-error p {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 300px;
+}
+
+.geometry-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.geometry-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 14px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.geometry-stat span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.geometry-stat strong {
+  font-size: 23px;
+  font-weight: 700;
+  color: #0f766e;
+}
+
+.geometry-stat small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.measurement-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 15px;
+  margin-bottom: 15px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background: #f8fafc;
+}
+
+.measurement-summary h3 {
+  font-size: 13px;
+  font-weight: 650;
+  color: #334155;
+  margin: 0;
+}
+
+.measurement-summary .quote-row strong {
+  color: #0f766e;
+}
+
+@media (max-width: 700px) {
+  .geometry-stats {
+    gap: 6px;
+  }
+
+  .geometry-stat {
+    padding: 10px;
+  }
+
+  .geometry-stat strong {
+    font-size: 18px;
+  }
+
+  .drawing-error {
+    min-height: 300px;
+  }
+}

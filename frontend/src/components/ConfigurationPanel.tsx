@@ -82,7 +82,11 @@ export function ConfigurationPanel({
       </div>
 
       <div className="field-group">
-        <label htmlFor="counter-width">Width (inches)</label>
+        <label htmlFor="counter-width">
+          {config.shape === 'Rectangle'
+           ? 'Depth (inches)'
+           : 'Overall width (inches)'}
+        </label>
         <input
           id="counter-width"
           type="number"
