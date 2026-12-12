@@ -1,12 +1,65 @@
+# bin/
+# obj/
+# node_modules/
+# dist/
+# TestResults/
+# data/*
+# !data/.gitkeep
+# .env
+# .vs/
+# .idea/
+# *.user
+# *.zip
+
+
+
+# Frontend dependencies
+node_modules/
+
+# Frontend build output
+dist/
+coverage/
+.vite/
+*.tsbuildinfo
+
+# .NET build output
 bin/
 obj/
-node_modules/
-dist/
 TestResults/
-data/*
-!data/.gitkeep
-.env
+*.user
+*.suo
+
+# IDE files
 .vs/
 .idea/
-*.user
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# SQLite runtime databases
+*.db
+*.db-shm
+*.db-wal
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.temp
+
+# Submission archives
 *.zip
