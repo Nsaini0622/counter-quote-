@@ -1,4 +1,5 @@
 import { useState } from 'react';
+
 import type { Job } from '../api';
 
 import {
@@ -7,6 +8,7 @@ import {
 } from './ConfigurationPanel';
 
 import { DrawingCanvas } from './DrawingCanvas';
+
 import { QuoteSummary } from './QuoteSummary';
 
 import '../styles/countertop.css';
@@ -16,16 +18,41 @@ type Props = {
 };
 
 export function CountertopEditor({ job }: Props) {
-  const [config, setConfig] = useState<CountertopConfig>({
-    shape: 'Rectangle',
-    length: 120,
-    width: 96,
-    depth: 25,
-    material: job.material || 'Granite',
-    edge: 'Eased',
-    corner: 'Square',
-    sink: 'No sink',
-  });
+  const [config, setConfig] =
+    useState<CountertopConfig>({
+      shape: 'Rectangle',
+
+      length: 120,
+      width: 25,
+      depth: 25,
+
+      material: job.material || 'Granite',
+
+      edge: 'Eased',
+      finishedEdges: [3],
+
+      corner: 'Square',
+      cornerRadius: 2,
+
+      sink: 'No sink',
+      sinkWidth: 30,
+      sinkHeight: 18,
+      sinkX: 45,
+      sinkY: 3.5,
+    });
+
+  function toggleEdge(id: number) {
+    setConfig((previous) => ({
+      ...previous,
+
+      finishedEdges:
+        previous.finishedEdges.includes(id)
+          ? previous.finishedEdges.filter(
+              (edge) => edge !== id
+            )
+          : [...previous.finishedEdges, id],
+    }));
+  }
 
   return (
     <div className="countertop-editor">
@@ -53,7 +80,10 @@ export function CountertopEditor({ job }: Props) {
           onChange={setConfig}
         />
 
-        <DrawingCanvas config={config} />
+        <DrawingCanvas
+          config={config}
+          onToggleEdge={toggleEdge}
+        />
 
         <QuoteSummary config={config} />
       </div>

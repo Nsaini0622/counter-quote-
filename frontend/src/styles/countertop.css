@@ -412,3 +412,204 @@ main:has(.countertop-editor) {
     min-height: 300px;
   }
 }
+
+/* ===================================
+   PHASE 3: COUNTERTOP CUSTOMIZATION
+=================================== */
+
+.customization-panel {
+  margin-top: 24px;
+}
+
+.customization-section {
+  padding-top: 20px;
+  margin-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.customization-section h3 {
+  margin: 0 0 14px;
+  font-size: 14px;
+  font-weight: 650;
+  color: #334155;
+}
+
+.customization-hint {
+  font-size: 11px;
+  color: #64748b;
+  line-height: 1.6;
+  margin: 10px 0;
+}
+
+.edge-actions {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.edge-actions button {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f766e;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.edge-actions button:hover {
+  background: #f0fdfa;
+}
+
+.edge-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.edge-selection-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.edge-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e2e8f0;
+  border-radius: 7px;
+  padding: 10px;
+  cursor: pointer;
+  font-size: 12px;
+  background: #ffffff;
+}
+
+.edge-option.selected {
+  border-color: #0d9488;
+  background: #f0fdfa;
+  color: #0f766e;
+}
+
+.edge-option input {
+  width: 15px;
+  height: 15px;
+  accent-color: #0f766e;
+  margin: 0;
+}
+
+.edge-option small {
+  margin-left: auto;
+  font-size: 10px;
+  color: #64748b;
+}
+
+.customization-total {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 12px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  font-size: 11px;
+}
+
+.customization-total strong {
+  color: #0f766e;
+  white-space: nowrap;
+}
+
+.customization-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.secondary-editor-button {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px;
+  border: 1px solid #0d9488;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #0f766e;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.secondary-editor-button:hover {
+  background: #f0fdfa;
+}
+
+.customization-error {
+  padding: 10px;
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 11px;
+  line-height: 1.6;
+  border-radius: 6px;
+}
+
+.drawing-legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 16px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.drawing-legend span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legend-line {
+  display: inline-block;
+  width: 22px;
+  height: 3px;
+  border-radius: 3px;
+}
+
+.legend-line.finished {
+  background: #0d9488;
+}
+
+.legend-line.unfinished {
+  background: #64748b;
+}
+
+.interactive-edge {
+  cursor: pointer;
+  outline: none;
+}
+
+.interactive-edge:hover circle,
+.interactive-edge:focus-visible circle {
+  stroke: #0d9488;
+  stroke-width: 3px;
+}
+
+@media (min-width: 1151px) {
+  .drawing-panel {
+    position: sticky;
+    top: 20px;
+  }
+}
+
+@media (max-width: 700px) {
+  .drawing-legend {
+    gap: 10px;
+  }
+
+  .customization-input-grid {
+    gap: 10px;
+  }
+}
