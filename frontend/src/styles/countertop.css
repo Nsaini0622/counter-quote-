@@ -613,3 +613,132 @@ main:has(.countertop-editor) {
     gap: 10px;
   }
 }
+
+
+
+
+.pricing-breakdown {
+  margin-top: 22px;
+  margin-bottom: 20px;
+}
+
+.pricing-breakdown h3 {
+  margin: 0 0 16px;
+  color: #334155;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.pricing-items {
+  display: flex;
+  flex-direction: column;
+}
+
+.pricing-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 13px 0;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.pricing-item:last-child {
+  border-bottom: none;
+}
+
+.pricing-item-info {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.pricing-item-info strong {
+  font-size: 12px;
+  font-weight: 600;
+  color: #334155;
+  overflow-wrap: anywhere;
+}
+
+.pricing-item-info small {
+  font-size: 10px;
+  color: #64748b;
+  line-height: 1.5;
+}
+
+.pricing-amount {
+  font-size: 12px;
+  color: #1e293b;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-total {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-radius: 10px;
+  padding: 20px 16px;
+  margin-top: 20px;
+  margin-bottom: 18px;
+}
+
+.quote-total span {
+  color: #0f766e;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.quote-total h3 {
+  color: #115e59;
+  font-size: clamp(22px, 2vw, 32px);
+  font-weight: 750;
+  margin: 10px 0;
+  letter-spacing: -0.5px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-total small {
+  font-size: 10px;
+  color: #64748b;
+}
+
+.pricing-empty {
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.pricing-disclaimer {
+  padding: 12px;
+  margin-top: 16px;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #64748b;
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.pricing-disclaimer strong {
+  color: #475569;
+  font-size: 11px;
+}
+
+.pricing-disclaimer p {
+  margin: 7px 0 0;
+}
+
+@media (min-width: 1151px) {
+  .editor-layout {
+    grid-template-columns:
+      270px minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+}
+
+@media (max-width: 700px) {
+  .quote-total h3 {
+    font-size: 30px;
+  }
+}

@@ -2,18 +2,19 @@ import type { CountertopConfig } from './ConfigurationPanel';
 
 import {
   calculateGeometry,
-  validateDimensions,
 } from '../utils/geometry';
 
 import {
-  getFinishedEdgeLength,
-  getCornerCount,
   getCornerRadius,
   getCornerAreaRemoved,
   getSinkArea,
-  getNetSurfaceArea,
-  validateSink,
 } from '../utils/customization';
+
+import {
+  calculateQuote,
+  validateQuote,
+  formatCurrency,
+} from '../utils/pricing';
 
 type Props = {
   config: CountertopConfig;
@@ -22,35 +23,41 @@ type Props = {
 export function QuoteSummary({ config }: Props) {
   const geometry = calculateGeometry(config);
 
-  const error =
-    validateDimensions(config) ||
-    validateSink(config);
+  const quote = calculateQuote(config);
 
-  const finishedLength =
-    getFinishedEdgeLength(config);
-
-  const cornerCount = getCornerCount(config);
-
-  const sinkArea = getSinkArea(config);
-
-  const cornerArea =
-    getCornerAreaRemoved(config);
-
-  const netArea = getNetSurfaceArea(config);
+  const error = validateQuote(config);
 
   return (
     <aside className="editor-panel quote-panel">
-      <h2>Quote summary</h2>
 
-      <p className="panel-description">
-        Live countertop specifications
-      </p>
+      <div className="panel-header">
+        <div>
+          <h2>Quote summary</h2>
+
+          <p className="panel-description">
+            Real-time pricing estimate
+          </p>
+        </div>
+
+        <span className="editor-tag">
+          USD
+        </span>
+      </div>
 
       {error && (
-        <p className="errors">{error}</p>
+        <div
+          className="customization-error"
+          role="alert"
+        >
+          <strong>Quote unavailable</strong>
+          <p>{error}</p>
+        </div>
       )}
 
+      {/* COUNTERTOP SPECIFICATIONS */}
+
       <div className="quote-details">
+
         <div className="quote-row">
           <span>Shape</span>
           <strong>{config.shape}</strong>
@@ -82,13 +89,17 @@ export function QuoteSummary({ config }: Props) {
             <strong>{config.depth} in</strong>
           </div>
         )}
+
       </div>
 
+      {/* MEASUREMENTS */}
+
       <div className="measurement-summary">
+
         <h3>Measurements</h3>
 
         <div className="quote-row">
-          <span>Gross material area</span>
+          <span>Gross area</span>
 
           <strong>
             {geometry
@@ -108,12 +119,22 @@ export function QuoteSummary({ config }: Props) {
         </div>
 
         <div className="quote-row">
+          <span>Finished edges</span>
+
+          <strong>
+            {quote
+              ? `${quote.finishedEdgeLength.toFixed(2)} ft`
+              : '—'}
+          </strong>
+        </div>
+
+        <div className="quote-row">
           <span>Sink cutout</span>
 
           <strong>
-            {error
-              ? '—'
-              : `${sinkArea.toFixed(2)} sq ft`}
+            {quote
+              ? `${getSinkArea(config).toFixed(2)} sq ft`
+              : '—'}
           </strong>
         </div>
 
@@ -122,23 +143,27 @@ export function QuoteSummary({ config }: Props) {
 
           <strong>
             {geometry
-              ? `${cornerArea.toFixed(2)} sq ft`
+              ? `${getCornerAreaRemoved(config).toFixed(2)} sq ft`
               : '—'}
           </strong>
         </div>
 
         <div className="quote-row">
-          <span>Net surface area</span>
+          <span>Net surface</span>
 
           <strong>
-            {error
-              ? '—'
-              : `${netArea.toFixed(2)} sq ft`}
+            {quote
+              ? `${quote.netArea.toFixed(2)} sq ft`
+              : '—'}
           </strong>
         </div>
+
       </div>
 
+      {/* CUSTOMIZATION */}
+
       <div className="measurement-summary">
+
         <h3>Customization</h3>
 
         <div className="quote-row">
@@ -147,42 +172,13 @@ export function QuoteSummary({ config }: Props) {
         </div>
 
         <div className="quote-row">
-          <span>Selected edges</span>
-
-          <strong>
-            {geometry
-              ? config.finishedEdges.length
-              : '—'}
-          </strong>
-        </div>
-
-        <div className="quote-row">
-          <span>Finished length</span>
-
-          <strong>
-            {geometry
-              ? `${finishedLength.toFixed(2)} ft`
-              : '—'}
-          </strong>
-        </div>
-
-        <div className="quote-row">
-          <span>Corner type</span>
+          <span>Corner treatment</span>
           <strong>{config.corner}</strong>
-        </div>
-
-        <div className="quote-row">
-          <span>Modified corners</span>
-          <strong>
-            {geometry && config.cornerRadius > 0
-              ? cornerCount
-              : 0}
-          </strong>
         </div>
 
         {config.corner !== 'Square' && geometry && (
           <div className="quote-row">
-            <span>Applied corner size</span>
+            <span>Corner size</span>
 
             <strong>
               {getCornerRadius(
@@ -194,13 +190,23 @@ export function QuoteSummary({ config }: Props) {
         )}
 
         <div className="quote-row">
+          <span>Modified corners</span>
+
+          <strong>
+            {quote
+              ? quote.modifiedCorners
+              : '—'}
+          </strong>
+        </div>
+
+        <div className="quote-row">
           <span>Sink type</span>
           <strong>{config.sink}</strong>
         </div>
 
         {config.sink !== 'No sink' && (
           <div className="quote-row">
-            <span>Sink dimensions</span>
+            <span>Sink size</span>
 
             <strong>
               {config.sinkWidth} ×{' '}
@@ -208,51 +214,103 @@ export function QuoteSummary({ config }: Props) {
             </strong>
           </div>
         )}
+
       </div>
 
-      <div className="quote-details">
-        <div className="quote-row">
-          <span>Material cost</span>
-          <strong>—</strong>
-        </div>
+      {/* PRICE BREAKDOWN */}
 
-        <div className="quote-row">
-          <span>Edge finishing cost</span>
-          <strong>—</strong>
-        </div>
+      <section className="pricing-breakdown">
 
-        <div className="quote-row">
-          <span>Corner treatment cost</span>
-          <strong>—</strong>
-        </div>
+        <h3>Price breakdown</h3>
 
-        <div className="quote-row">
-          <span>Sink cutout cost</span>
-          <strong>—</strong>
-        </div>
-      </div>
+        {quote ? (
+          <div className="pricing-items">
+
+            {quote.lineItems.map((item) => (
+              <div
+                className="pricing-item"
+                key={item.id}
+              >
+                <div className="pricing-item-info">
+
+                  <strong>{item.label}</strong>
+
+                  <small>
+                    {item.quantity.toFixed(
+                      item.unit === 'corner' ||
+                      item.unit === 'cutout'
+                        ? 0
+                        : 2
+                    )}{' '}
+                    {item.unit}
+                    {' × '}
+                    {formatCurrency(item.rate)}
+                  </small>
+
+                </div>
+
+                <strong className="pricing-amount">
+                  {formatCurrency(item.amount)}
+                </strong>
+
+              </div>
+            ))}
+
+          </div>
+        ) : (
+          <p className="pricing-empty">
+            Enter valid dimensions to calculate
+            your estimate.
+          </p>
+        )}
+
+      </section>
+
+      {/* ESTIMATED TOTAL */}
 
       <div className="quote-total">
+
         <span>Estimated total</span>
-        <h3>—</h3>
+
+        <h3 aria-live="polite">
+          {quote
+            ? formatCurrency(quote.total)
+            : '—'}
+        </h3>
 
         <small>
-          Pricing engine coming next.
+          USD · Excluding applicable taxes
         </small>
+
       </div>
 
       <button
+        type="button"
         className="editor-primary-button"
         disabled
       >
         Save quote
       </button>
 
-      <p className="quote-note">
-        Finished edge lengths are based on original
-        straight edges. Measurements must be verified
-        before fabrication.
-      </p>
+      <div className="pricing-disclaimer">
+
+        <strong>Estimate only</strong>
+
+        <p>
+          Based on illustrative material and
+          fabrication rates. Final pricing is
+          subject to site measurements, slab
+          selection and shop policies.
+        </p>
+
+        <p>
+          Material is priced using gross area.
+          Edge charges use nominal straight-edge
+          lengths.
+        </p>
+
+      </div>
+
     </aside>
   );
 }
