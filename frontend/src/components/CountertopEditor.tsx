@@ -1,6 +1,15 @@
 import { useState } from 'react';
+import { PrintQuote } from './PrintQuote';
 
-import type { Job } from '../api';
+import {
+  useMutation,
+  useQueryClient,
+} from '@tanstack/react-query';
+
+import {
+  updateJob,
+  type Job,
+} from '../api';
 
 import {
   ConfigurationPanel,
@@ -11,35 +20,110 @@ import { DrawingCanvas } from './DrawingCanvas';
 
 import { QuoteSummary } from './QuoteSummary';
 
+import {
+  restoreConfiguration,
+  createSavePayload,
+} from '../utils/quoteStorage';
+
+import {
+  validateQuote,
+  formatCurrency,
+} from '../utils/pricing';
+
 import '../styles/countertop.css';
 
 type Props = {
   job: Job;
 };
 
-export function CountertopEditor({ job }: Props) {
+export function CountertopEditor({
+  job,
+}: Props) {
+  const queryClient = useQueryClient();
+
+  const [savedJob, setSavedJob] =
+    useState<Job>(job);
+
   const [config, setConfig] =
-    useState<CountertopConfig>({
-      shape: 'Rectangle',
+    useState<CountertopConfig>(
+      () => restoreConfiguration(job)
+    );
 
-      length: 120,
-      width: 25,
-      depth: 25,
+  const [savedConfiguration, setSavedConfiguration] =
+    useState<string | null>(
+      job.configurationJson
+        ? JSON.stringify(
+            restoreConfiguration(job)
+          )
+        : null
+    );
 
-      material: job.material || 'Granite',
+  const [saveMessage, setSaveMessage] =
+    useState('');
 
-      edge: 'Eased',
-      finishedEdges: [3],
+  const [saveError, setSaveError] =
+    useState('');
 
-      corner: 'Square',
-      cornerRadius: 2,
+  const isDirty =
+    JSON.stringify(config) !==
+    savedConfiguration;
 
-      sink: 'No sink',
-      sinkWidth: 30,
-      sinkHeight: 18,
-      sinkX: 45,
-      sinkY: 3.5,
-    });
+  const validationError =
+    validateQuote(config);
+
+  const saveMutation = useMutation({
+    mutationFn: (
+      configuration: CountertopConfig
+    ) => {
+      const payload = createSavePayload(
+        savedJob,
+        configuration
+      );
+
+      return updateJob(payload);
+    },
+
+    onMutate: () => {
+      setSaveMessage('');
+      setSaveError('');
+    },
+
+    onSuccess: (updatedJob, submittedConfig) => {
+      setSavedJob(updatedJob);
+
+      setSavedConfiguration(
+        JSON.stringify(submittedConfig)
+      );
+
+      setSaveMessage(
+        'Quote saved successfully.'
+      );
+
+      queryClient.setQueryData(
+        ['jobs', updatedJob.id],
+        updatedJob
+      );
+
+      void queryClient.invalidateQueries({
+        queryKey: ['jobs'],
+      });
+    },
+
+    onError: (error: Error) => {
+      setSaveError(
+        error.message ||
+          'Unable to save quote.'
+      );
+    },
+  });
+
+  function handleConfigChange(
+    nextConfig: CountertopConfig
+  ) {
+    setConfig(nextConfig);
+    setSaveMessage('');
+    setSaveError('');
+  }
 
   function toggleEdge(id: number) {
     setConfig((previous) => ({
@@ -52,11 +136,33 @@ export function CountertopEditor({ job }: Props) {
             )
           : [...previous.finishedEdges, id],
     }));
+
+    setSaveMessage('');
+    setSaveError('');
   }
+
+  function handleSave() {
+    if (saveMutation.isPending) return;
+
+    if (validationError) {
+      setSaveError(validationError);
+      return;
+    }
+
+    saveMutation.mutate(config);
+  }
+
+  const status = saveMutation.isPending
+    ? 'Saving...'
+    : isDirty
+      ? 'Unsaved changes'
+      : 'Saved quote';
 
   return (
     <div className="countertop-editor">
+
       <div className="editor-heading">
+
         <div>
           <p className="editor-eyebrow">
             PROJECT #{job.id}
@@ -69,15 +175,49 @@ export function CountertopEditor({ job }: Props) {
           </p>
         </div>
 
-        <span className="editor-tag">
-          Draft quote
-        </span>
+        <div className="editor-save-status">
+
+          <span
+            className={`save-status-badge ${
+              saveMutation.isPending
+                ? 'saving'
+                : isDirty
+                  ? 'unsaved'
+                  : 'saved'
+            }`}
+          >
+            <span className="status-dot" />
+            {status}
+          </span>
+
+          {savedJob.updatedDate && (
+            <small>
+              Last saved:{' '}
+              {new Date(
+                savedJob.updatedDate
+              ).toLocaleString()}
+            </small>
+          )}
+
+          {typeof savedJob.estimatedTotal ===
+            'number' && (
+            <small>
+              Saved total:{' '}
+              {formatCurrency(
+                savedJob.estimatedTotal
+              )}
+            </small>
+          )}
+
+        </div>
+
       </div>
 
       <div className="editor-layout">
+
         <ConfigurationPanel
           config={config}
-          onChange={setConfig}
+          onChange={handleConfigChange}
         />
 
         <DrawingCanvas
@@ -85,8 +225,26 @@ export function CountertopEditor({ job }: Props) {
           onToggleEdge={toggleEdge}
         />
 
-        <QuoteSummary config={config} />
+        <QuoteSummary
+          config={config}
+          onSave={handleSave}
+          isSaving={saveMutation.isPending}
+          isDirty={isDirty}
+          saveMessage={
+            isDirty ? '' : saveMessage
+          }
+          saveError={saveError}
+          onPrint={() => window.print()}
+        />
+
       </div>
+
+      <PrintQuote
+  job={savedJob}
+  config={config}
+  isDirty={isDirty}
+/>
+
     </div>
   );
 }

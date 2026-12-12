@@ -18,9 +18,23 @@ import {
 
 type Props = {
   config: CountertopConfig;
+  onSave: () => void;
+  isSaving: boolean;
+  isDirty: boolean;
+  saveMessage: string;
+  saveError: string;
+  onPrint: () => void;
 };
 
-export function QuoteSummary({ config }: Props) {
+export function QuoteSummary({
+  config,
+  onSave,
+  isSaving,
+  isDirty,
+  saveMessage,
+  saveError,
+  onPrint,
+}: Props) {
   const geometry = calculateGeometry(config);
 
   const quote = calculateQuote(config);
@@ -284,13 +298,78 @@ export function QuoteSummary({ config }: Props) {
 
       </div>
 
+      <div className="quote-save-section">
+
+  <button
+    type="button"
+    className="editor-primary-button save-quote-button"
+    onClick={onSave}
+    disabled={
+      !quote ||
+      !!error ||
+      isSaving ||
+      !isDirty
+    }
+  >
+    {isSaving ? (
+      <>
+        <span className="save-spinner" />
+        Saving quote...
+      </>
+    ) : !isDirty ? (
+      'Quote saved'
+    ) : (
+      'Save quote'
+    )}
+        </button>
+        
+        <button
+  type="button"
+  className="print-quote-button"
+  onClick={onPrint}
+  disabled={!quote || !!error || isSaving}
+>
+  Print / Save as PDF
+</button>
+
+  {saveMessage && (
+    <div
+      className="save-feedback success"
+      role="status"
+    >
+      <strong>Saved successfully</strong>
+
+      <p>{saveMessage}</p>
+    </div>
+  )}
+
+  {saveError && (
+    <div
+      className="save-feedback error"
+      role="alert"
+    >
+      <strong>Unable to save quote</strong>
+
+      <p>{saveError}</p>
+
       <button
         type="button"
-        className="editor-primary-button"
-        disabled
+        className="retry-save-button"
+        onClick={onSave}
+        disabled={isSaving || !quote || !!error}
       >
-        Save quote
+        Try again
       </button>
+    </div>
+  )}
+
+  {isDirty && !isSaving && !saveError && (
+    <p className="unsaved-hint">
+      Save your changes before leaving this page.
+    </p>
+  )}
+
+</div>
 
       <div className="pricing-disclaimer">
 
